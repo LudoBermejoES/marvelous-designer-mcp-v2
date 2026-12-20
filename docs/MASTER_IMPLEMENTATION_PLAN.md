@@ -86,7 +86,7 @@ End the split between V2 (`--runtime authoring`, 32 tools, unverified workflows)
 
 ```mermaid
 flowchart TD
-    Client["MCP Client (Claude / Codex / Antigravity)"]
+    Client["MCP Client (Codex / Antigravity / MCP)"]
     Server["src/marvd_mcp/server.py + tool_surface.py (Unified Surface)"]
     Guard["modal_hazards.py (All 639 APIs) + ContractRegistry"]
     Broker["broker/service.py + broker/store.py (SQLite WAL + Fence)"]

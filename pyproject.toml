@@ -4,7 +4,8 @@ version = "3.0.0a1"
 description = "Guarded, non-blocking MCP server and plug-in dispatcher for Marvelous Designer 2026"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
-license = { text = "MIT" }
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
 keywords = ["marvelous-designer", "mcp", "model-context-protocol", "3d-garment", "cloth-simulation", "openusd"]
 dependencies = [
     "mcp==1.27.1",

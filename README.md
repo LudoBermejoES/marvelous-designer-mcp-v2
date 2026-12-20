@@ -79,7 +79,7 @@ selected MCP entry, preserves its timeouts and unrelated settings, and keeps
 other MD plug-ins. It uses the shared default dispatcher state directory.
 For garment quality (drafting, sewing, plates, staged draping, fabric physics,
 verification) agents should load the `skills/md-garment-authoring` skill; link
-it into `~/.claude/skills/` or `~/.codex/skills/` (a directory junction keeps it
+it into `~/.codex/skills/` or your MCP client's skills directory (a directory junction keeps it
 current with this checkout).
 
 ### Durable authoring and runtime requirements
@@ -1173,3 +1173,9 @@ Update the server and dispatcher together. Neither a passing offline test nor an
 old strict-coverage receipt certifies this branch on an installed MD build. Review
 the host gate in the receipt before cutover. No installation or live MD execution
 was performed while preparing this branch.
+
+## License
+
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
+[MITNC-1.0](LICENSE) (`LicenseRef-MITNC-1.0`).

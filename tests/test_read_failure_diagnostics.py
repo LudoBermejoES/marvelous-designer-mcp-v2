@@ -270,7 +270,7 @@ def _focus_reply(request_id, *, entry_clicked=False, reason='UI_FOCUS_MISMATCH')
             'allow_owned_popup': True,
             'foreground_null': False,
             'foreground_same_process': False,
-            'foreground_image': 'Claude.exe',
+            'foreground_image': 'ExternalApp.exe',
             'foreground_class': 'Chrome_WidgetWin_1',
             'title': 'PRIVATE-TITLE',
         },
@@ -338,7 +338,7 @@ def test_focus_refusal_before_entry_click_rewakes_only_the_sole_pending_request(
     decision = session.wake_evidence['rewake_decisions'][0]
     assert decision['allowed'] is True and decision['pending_requests'] == [request_id]
     focus = session.wake_evidence['worker_replies'][0]['focus_observation']
-    assert focus['foreground_image'] == 'Claude.exe' and focus['foreground_same_process'] is False
+    assert focus['foreground_image'] == 'ExternalApp.exe' and focus['foreground_same_process'] is False
     assert 'PRIVATE-TITLE' not in json.dumps(session.wake_evidence['worker_replies'])
 
 
