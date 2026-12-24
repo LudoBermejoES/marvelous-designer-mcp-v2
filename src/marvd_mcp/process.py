@@ -145,6 +145,8 @@ def launch_md() -> dict[str, Any]:
 
 
 def executable_version(path: str | Path) -> str | None:
+    if not Path(path).is_file():  # local fix: pywintypes.error is not an OSError
+        return None
     try:
         import win32api
 
