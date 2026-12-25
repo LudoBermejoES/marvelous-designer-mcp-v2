@@ -45,9 +45,6 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/marvd_mcp"]
 
-[tool.hatch.build.targets.sdist]
-exclude = ["/docs/incidents"]
-
 [tool.hatch.build.targets.wheel.force-include]
 "plugin/marvd_mcp_dispatcher.py" = "marvd_mcp/plugin/marvd_mcp_dispatcher.py"
 "plugin/marvd_mcp_v3.py" = "marvd_mcp/plugin/marvd_mcp_v3.py"
@@ -59,17 +56,9 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-# The delivered work-order package is hash-pinned by its own MANIFEST.json; it is input, not source.
 # recovery_operator_guard.py is the reviewed guard whose exact bytes fixture_recovery.py pins by sha256.
-# Reviewed proposal snapshots precede the implementation and must keep their original bytes.
-# The completion assembly manifest also verifies its proposal modules by SHA-256.
 extend-exclude = [
-    "docs/full_completion_20260927/work-order",
     "scripts/recovery_operator_guard.py",
-    "docs/implementation_20261115/completion_journey_137431e/proposals",
-    "docs/implementation_20261115/remaining_design_026e31f/proposals",
-    "docs/implementation_20261115/resume_code_20261116/proposals",
-    "docs/implementation_20261115/stall_fix_8492311/proposals",
 ]
 
 [tool.ruff.lint.per-file-ignores]

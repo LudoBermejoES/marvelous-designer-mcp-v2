@@ -31,8 +31,7 @@ MarvD MCP exposes Marvelous Designer's native Python SDK (`pattern_api`, `fabric
 
 > [!NOTE]
 > **Implementation Blueprint & Benchmarks:**
-> - [Master Implementation Plan (`WP-0`–`WP-10` + Remaining-Boundary Closeout)](docs/MASTER_IMPLEMENTATION_PLAN.md)
-> - [Machine-Readable Task Graph (`MASTER_TASKS.json`)](docs/MASTER_TASKS.json)
+> - [History worth keeping](docs/history.md): measurements and rules distilled from the old reports
 > - Full garment benchmark suite (`BM-1`..`BM-4`): `scripts/run_full_garment_benchmarks_263.py`
 
 ## Quick Start
@@ -940,85 +939,9 @@ finished garment in MD; the default `restore_checkpoint` preserves existing
 qualification behavior. Explicit `dimensions` map pattern IDs to
 `{width_mm, height_mm}` within the existing bounded point-edit contract.
 
-> **현재 작업 (2026-09-27, 구현 우선):** 사용자 지시 패키지 `MD-MCP-IMPLEMENTATION-FIRST-20260927-r3`가
-> 활성 계약입니다. 기준 커밋 `34e8024`, 브랜치 `codex/md-mcp-full-completion-20260927`.
-> 활성 규칙 교체는 `docs/AUTONOMOUS_EXECUTION_AUTHORITY.md` 상단에, 남은 실제 기능과 바로 다음 동작은
-> `docs/full_completion_20260927/PROGRESS.md`에 있습니다. 외부 감독·최종 승인 HMAC·예산 승인 절차는
-> 제품 완성의 선행조건이 아니며, 로컬 납품은 외부 controller 연결 없이도 기록됩니다(원격 게시는 별도 승인).
-> 제품 준비 상태는 `READY`/`NOT_READY` 사실 보고이며, 관리 도구 결과는 그 근거가 아닙니다.
-> `docs/full_completion_20260927/work-order/`는 사용자 제공 과거 패키지의 역사 사본입니다.
->
-> **과거 F09 로컬 납품 기록:** [LATEST_DELIVERY](artifacts/md-mcp-final-20260926/LATEST_DELIVERY.md)를 참조하세요.
-> 아래 납품 보고는 그 후보의 역사 기록이며 현재 후보의 검증 판정이 아닙니다.
-> 이 생성 문서는 완료된 납품의 정확한 source/runtime, 실제 suite·stress·설치 결과,
-> 최종 JSON/MD·ZIP·체크섬과 `INSTALL.md`의 설치·rollback 절차를 연결합니다.
-> 서로 다른 소스의 실행 결과와 미실행 native 요구를 구분하며, skip을 통과로 세지 않습니다.
-> 제품 준비 판정은 해당 보고서의 독립 결과 축과 열린 필수 요구를 따릅니다.
-> 아래 날짜가 붙은 과거 기록은 현재 후보의 검증 판정이 아닙니다.
-
-기존 증거만 정직하게 납품하는 명령은 `python scripts/final_closeout.py package
---output-root <새 폴더> --history-handoff <EXECUTION_HANDOFF.json>
---work-order-root <원본 작업지시 압축해제 폴더>`입니다. 결과가 NOT_READY이면
-ZIP 생성·무결성 검사가 성공해도 exit 2를 반환합니다. MD/UI/native를 실행하지 않습니다.
-
-새로 봉인하고 설치 검증한 후보는 `--candidate-root <후보 run>`으로 지정하고,
-추가 공개 이력은 `--extra-public-history <해시가 고정된 파일 목록 JSON>`으로 전달합니다.
-기존 delivery02 및 과거 native 실패는 변경하거나 새 후보의 성공으로 승격하지 않습니다.
-
-> **현재 작업 (2026-09-26)**: `MD-MCP-FINAL-CLOSEOUT-20260926-r1`, 기준
-> `d85605c678f0f4f40cb1ada6e545fafdc17ebec2`, 로컬 브랜치
-> `codex/md-mcp-final-close-20260926`. 증거 수용·실행기·복원·납품을 교정하는 후보입니다.
-> 제품 준비 판정은 [최신 납품 보고 연결](artifacts/md-mcp-final-20260926/LATEST_DELIVERY.md)을 따르며,
-> 운영 전환은 이번 범위에서 수행하지 않습니다(`production=not_touched`).
-> source/runtime identity와 검사 결과는 각 run의 `SOURCE_MANIFEST.json`,
-> `RUNTIME_MANIFEST.json`, `FINAL_REPORT.json`을 기준으로 읽으세요.
-> 아래 841/922개 검사 및 이전 native 결과는 이전 후보의 역사 기록입니다.
-
-현재 후보 CLI는 `uv run python scripts/final_closeout.py --help`로 확인합니다.
-순서는 `inventory`, `seal`, `qualify --execute-owned-native`, `package`이며 각 명령에
-같은 `--output-root <새 run 폴더>`를 지정합니다. 후보 생성은 기존 잠긴 의존성을
-사용하고 운영/default MCP는 바꾸지 않습니다. 등록된 동일 제목의 후보가 있으면
-자동 교체하지 않으며 해당 live 계층은 보호 상태로 보고합니다.
-
-ZPRJ 자체 재개방 관측과 원단 checkpoint 복원 관측은 별도입니다. 전체 원단
-카탈로그 보존에는 ZPRJ와 검증된 sidecar가 필요합니다. 미실행 기능과 관측되지
-않은 의복 품질을 제품 완성으로 주장하지 않습니다.
-
-## 이전 후보 기록
-
-### 2026-09-26 delivery03 당시 안내 — 역사 기록
-
-> **F09 로컬 납품 (2026-09-26): product_ready=false.** dimension 편집은 guarded
-> MovePatternPoint와 readback까지 구현됐으며 native 검증은 미수행입니다. 새 wheel은
-> 최신 봉인 source에서 재빌드하며 정확한 SHA는 최종 source/runtime manifest를 따릅니다.
-> 원래 전체 suite는 `136ffab`에서 1274 pass / 4 fail /
-> 1 skip, 실패 4개 delta는 `0f257c3`, rollback 5개 delta는 `70c52d0`에서 통과했습니다.
-> 최종 전체 suite 재실행은 없고 prior-source native bootstrap은 실패했습니다.
-> simulation physical settling/full animation/retopology는 미종결입니다.
-> [당시 로컬 납품 보고](artifacts/md-mcp-final-20260926/f09-local-delivery-20260926-03/FINAL_REPORT.md)
-> 및 해당 폴더의 `delivery/Marvelous_Designer_MCP_Final_Candidate.zip`을 참조하세요.
-> ZIP의 `INSTALL.md`는 별도 candidate 설치·rollback 절차이며 운영 전환은 미수행입니다.
-
-### 2026-09-22~23 후보 — 역사 기록
-
-> **현재 권위 (2026-09-22)**: `MD-MCP-CDWO-20260922-r1` 후속 작업이 진행 중이며, 그 실행 범위·종결 규칙은
-> [docs/AUTONOMOUS_EXECUTION_AUTHORITY.md](docs/AUTONOMOUS_EXECUTION_AUTHORITY.md)와 패키지의
-> `data/DECISIONS.json` · `data/DEFAULTS.json` · `data/RESOLUTION_MATRIX.json`이 정합니다. 이 README와
-> 과거 문서의 '사용자 결정 / 재개 요청 / 준비되면' 규칙은 그 범위에서 대체되었고, 역사 기록은 보존됩니다.
-> 후보 브랜치 `codex/md-mcp-closed-decisions-20260922`, 기준 커밋 `228a3a2`.
->
-> 구현 영수증: [docs/CLOSED_DECISIONS_IMPLEMENTATION_RECEIPT.md](docs/CLOSED_DECISIONS_IMPLEMENTATION_RECEIPT.md)
-> gate별 상태: [docs/CLOSED_DECISIONS_VERIFICATION.json](docs/CLOSED_DECISIONS_VERIFICATION.json)
-> 미실행·residual: [docs/CLOSED_DECISIONS_RESIDUALS.json](docs/CLOSED_DECISIONS_RESIDUALS.json)
-> code/offline gate는 실제 수행(841 passed, 2026-09-23)했고, host gate는 own 인스턴스가 없어
-> NOT_RUN_PROTECTED_STATE로 종결했습니다(통과 주장 없음). N00→N11 로컬 커밋만 있고 원격 push·main 변경·
-> 기본 MCP 전환은 하지 않았습니다.
-
-The 2026-09-21 v3 work order is **in progress**. The registered shadow is an
-intermediate candidate, not a qualified replacement for the default server.
-See [current implementation and host limits](docs/WORK_ORDER_STATUS_20260921.md)
-and [execution notes](execution-notes.md). Historical v2 coverage reports below
-do not qualify v3.
+The v3 runtime is an intermediate candidate, not a qualified replacement for the default server.
+See [history](docs/history.md) and [execution notes](execution-notes.md). Historical v2 coverage
+reports below do not qualify v3.
 
 V3 uses an explicit deployment sidecar and immutable plugin bundle. Mutations
 require the matching live runtime fingerprint and a configured local policy.
@@ -1146,10 +1069,6 @@ Runtime state, requests, evidence, and local backups live under
 `%LOCALAPPDATA%\MarvD\MCP\v2`; they are never committed to this repository.
 
 ## Official API hardening (2026-09-15)
-
-- [Implementation authority and full follow-on specification](docs/OFFICIAL_API_INTEGRATION_PLAN.md)
-- [Implemented scope, offline evidence, and remaining host checks](docs/IMPLEMENTATION_RECEIPT_20260915.md)
-- [Machine-readable implementation tasks](docs/implementation_tasks.json)
 
 This branch adds checkpoint validation, corrected pattern getters, durable prepared
 REST submissions, response correlation, safer job states, and an offline edit
