@@ -1502,11 +1502,11 @@ def _refresh_view() -> dict[str, Any]:
         state["authoring_native_entered"] = prev_authoring_entered
 
 
-def _ordinary_export_artifacts(request, returned):
-    """Digest the exact primary path returned by an admitted direct export.
+def _ordinary_export_path(request):
+    """Exact primary path of a direct export inside the granted roots, or None if not one.
 
-    This is an artifact observation, never a physical-unit or consumer proof.
-    It runs only after the caller's direct native-entry callback has returned.
+    Runs before the native call, so a wrong or missing folder is refused with no effect, and
+    again on the finished file. The file itself may be new or already exist.
     """
     import sqlite3
     import stat
@@ -1527,7 +1527,7 @@ def _ordinary_export_artifacts(request, returned):
         }
         or not context
     ):
-        return []
+        return None
     args = operation.get("args")
     control = operation.get("kwargs", {})
     if (
@@ -1538,9 +1538,6 @@ def _ordinary_export_artifacts(request, returned):
         or set(control) - {"_native_call_budget"}
     ):
         raise RuntimeError("ORDINARY_EXPORT_EXPLICIT_PRIMARY_PATH_REQUIRED")
-    values = [returned] if type(returned) is str else returned
-    if type(values) is not list or not values or any(type(value) is not str for value in values):
-        raise RuntimeError("ORDINARY_EXPORT_NATIVE_RETURN_PATH_REQUIRED")
     helper = _shared_module("authoring_scope")
     connection = sqlite3.connect(str(helper.authority_root() / "jobs.sqlite3"), timeout=2)
     try:
@@ -1558,19 +1555,42 @@ def _ordinary_export_artifacts(request, returned):
     ):
         raise RuntimeError("ORDINARY_EXPORT_GRANT_CHANGED")
     path = Path(os.path.abspath(args[0]))
-    if not _shared_module("api_returns").exact_primary_path_returned(args[0], values):
-        raise RuntimeError("ORDINARY_EXPORT_NATIVE_PATH_MISMATCH")
     roots = tuple(Path(os.path.abspath(root)) for root in grant["allowed_output_roots"])
     if not any(path == root or root in path.parents for root in roots):
         raise RuntimeError("ORDINARY_EXPORT_OUTSIDE_APPROVED_ROOT")
     cursor = Path(path.anchor)
     for part in path.parts[1:]:
-        if cursor.is_dir() and part not in os.listdir(cursor):
+        if not os.path.lexists(cursor / part):
+            if cursor != path.parent:
+                raise RuntimeError("ORDINARY_EXPORT_FOLDER_MISSING")
+            break
+        if part not in os.listdir(cursor):
             raise RuntimeError("ORDINARY_EXPORT_PATH_CASE_MISMATCH")
         cursor = cursor / part
         info = cursor.lstat()
         if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
             raise RuntimeError("ORDINARY_EXPORT_REPARSE_REJECTED")
+    return path
+
+
+def _ordinary_export_artifacts(request, returned):
+    """Digest the exact primary path returned by an admitted direct export.
+
+    This is an artifact observation, never a physical-unit or consumer proof.
+    It runs only after the caller's direct native-entry callback has returned.
+    """
+    import stat
+
+    path = _ordinary_export_path(request)
+    if path is None:
+        return []
+    values = [returned] if type(returned) is str else returned
+    if type(values) is not list or not values or any(type(value) is not str for value in values):
+        raise RuntimeError("ORDINARY_EXPORT_NATIVE_RETURN_PATH_REQUIRED")
+    if not _shared_module("api_returns").exact_primary_path_returned(
+        request["operation"]["args"][0], values
+    ):
+        raise RuntimeError("ORDINARY_EXPORT_NATIVE_PATH_MISMATCH")
     before = path.stat()
     if (
         not stat.S_ISREG(before.st_mode)
@@ -1810,6 +1830,10 @@ def _execute_one(*, allow_legacy: bool) -> dict[str, Any] | None:
             )
             _dispatch_state()["active_authoring_context"] = request["authoring_context"]
 
+        try:
+            _ordinary_export_path(request)
+        except Exception as error:
+            raise NativeInputError(str(error)) from error
         expected = request.get("expected_scene_fingerprint")
         if expected and expected != _scene_fingerprint():
             response["status"] = "precondition_failed"

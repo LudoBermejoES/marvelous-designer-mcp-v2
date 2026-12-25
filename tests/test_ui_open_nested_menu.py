@@ -98,6 +98,7 @@ def run_phase(
         'payload': {'plugin_title': 'Candidate'},
         'identity': identity,
         'PLUGIN_TITLE': worker.PLUGIN_TITLE,
+        'PLUGIN_MENU_TITLES': worker.PLUGIN_MENU_TITLES,
         '_menu_bars': lambda *a, **k: [bar],
         'roots': roots,
         'resolve_scoped_selector': worker.resolve_scoped_selector,

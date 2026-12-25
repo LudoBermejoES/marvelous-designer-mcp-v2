@@ -52,6 +52,8 @@ UI_CATALOG_PATH = DATA_DIR / "ui_catalog.json"
 RUNTIME_MANIFEST_PATH = MANIFESTS_DIR / "runtime_api_manifest.json"
 RUNTIME_UI_CATALOG_PATH = MANIFESTS_DIR / "runtime_ui_catalog.json"
 
+# "Plug-in" is the English name of the submenu inside "Plugins".
+PLUGIN_MENU_TITLES = {"플러그인", "Plugin", "Plugins", "Plug-in"}
 PUBLIC_PLUGIN_SETTINGS = Path(
     os.environ.get(
         "MARVD_PLUGIN_SETTINGS",

@@ -743,6 +743,40 @@ def _prepare_special_void_readback(operation, kind, import_module):
 
         return verify
 
+    if kind == "animation_layer_recorded":
+        # Same rule as the v3 plug-in: the avatar's own layer may already cover the range, so
+        # only a new or changed layer counts. MD ends a recording at about frame * (1 - 1e-5).
+        import math
+
+        util = import_module("utility_api")
+        start = args[0] if args else kwargs.get("arg0")
+        end = args[1] if len(args) > 1 else kwargs.get("arg1")
+        if any(type(v) not in (int, float) or not math.isfinite(v) for v in (start, end)):
+            raise ValueError("READBACK_TARGET_UNRESOLVED")
+
+        def layers():
+            return [list(util.GetAnimationLayerFrameRange(index)) for index in range(16)]
+
+        before = layers()
+
+        def verify(value):
+            after = layers()
+            fresh = list(after)
+            for row in before:
+                if row in fresh:
+                    fresh.remove(row)
+            ok = value is None and any(
+                -1e30 < row[0] <= start + 0.5 and row[1] >= end - 0.5 for row in fresh
+            )
+            return {
+                "state": "passed" if ok else "failed",
+                "reason_code": None if ok else "RECORDED_LAYER_NOT_OBSERVED",
+                "expected": [start, end],
+                "observed": after,
+            }
+
+        return verify
+
     if kind == "avatar_opacity_maps_readback":
         util = import_module("utility_api")
 
@@ -892,11 +926,6 @@ _SETTER_READBACKS = {
         "GetCurrentAnimationFrame() -> float",
         "global_float",
     ),
-    ("utility_api", "RunAnimationRecording"): (
-        "GetAnimationLayerFrameRange",
-        "GetAnimationLayerFrameRange(arg0: int) -> Tuple[float, float]",
-        "animation_layer_range",
-    ),
     ("utility_api", "SetTopStitchNumberOfLines"): (
         "GetTopStitchNumberOfLines",
         "GetTopStitchNumberOfLines(arg0: int, arg1: int) -> int",
@@ -978,36 +1007,6 @@ def verify_void_return(operation, value, rule, import_module, invoke):
             "target": None,
             "expected": expected,
             "observed": observed,
-            "reason_code": None if good else "READBACK_MISMATCH",
-        }
-    if kind == "animation_layer_range":
-        import math
-
-        start_f = args[0] if args else kwargs.get("arg0")
-        end_f = args[1] if len(args) > 1 else kwargs.get("arg1")
-        if (
-            type(start_f) not in (int, float)
-            or type(end_f) not in (int, float)
-            or not math.isfinite(start_f)
-            or not math.isfinite(end_f)
-        ):
-            return {"state": "unavailable", "reason_code": "READBACK_TARGET_UNRESOLVED"}
-        observed = invoke(
-            {"module": operation["module"], "function": getter, "args": [0], "kwargs": {}}
-        )
-        good = (
-            type(observed) in (tuple, list)
-            and len(observed) == 2
-            and all(type(v) in (int, float) and math.isfinite(v) for v in observed)
-            and observed[0] <= start_f + 1e-3
-            and observed[1] >= end_f - 1e-3
-        )
-        return {
-            "state": "passed" if good else "failed",
-            "getter": getter,
-            "target": 0,
-            "expected": [start_f, end_f],
-            "observed": list(observed) if type(observed) in (tuple, list) else observed,
             "reason_code": None if good else "READBACK_MISMATCH",
         }
     if kind in {"indexed2_float", "indexed2_int"}:

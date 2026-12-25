@@ -15,6 +15,7 @@ version change breaks something, re-measure with a probe rather than guessing.
 8. Editing in place
 9. Review & verification
 10. Known dead ends
+11. Animated avatar, recording, Alembic
 
 ## 1. Session / transport
 
@@ -314,3 +315,34 @@ version change breaks something, re-measure with a probe rather than guessing.
 - Sleeves drafted with front at +x (on `Arm_*_L` +x is the back of the arm).
 - Layers on all jacket pieces (collapse).
 - Rebuild-everything-each-iteration loops — stage, checkpoint, edit in place instead.
+
+## 11. Animated avatar, recording, Alembic (measured 2026-12-25, MD 2026.1.237, one custom avatar)
+
+Recipe that worked, in one session: open the finished garment, `ImportFBXW` the same body with
+its animation (`ImportObjectType` 0, `bAdd` True, `bCreateAvatarJointAnimation` True, `scale` 10
+for a Blender FBX in metres; every "move" option False), `DeleteAvatar` the static one,
+`SetEndAnimationFrame(end)`, `SetCurrentAnimationFrame(0)`, save under a new name,
+`RunAnimationRecording(0, end)`, save, `ExportAlembicW`.
+
+- The first animation frame must be the pose the garment was draped on.
+- `RunAnimationRecording` adds a layer in front of the avatar's own and ends it at about
+  `end * (1 - 1e-5)` (98 -> 97.999, 205 -> 204.998). Both layers are visible through
+  `GetAnimationLayerFrameRange(0..)`; unused indices return -3.4e38.
+- Move from the draped pose to the first action pose slowly and let the cloth rest: 60 + 25 frames
+  let wide sleeves hang; 25 + 2 left them bunched. Lower avatar `StaticFriction` did not help
+  sleeves that trail behind the arms in a walk.
+- Record once per opened project: the check needs a new or changed layer. To repeat, reopen
+  the project saved before the recording.
+- `SetCurrentAnimationFrame` moves the counter, not the exported avatar pose (OBJ exported at
+  "frame 75" still had the rest pose). `MoveAnimationFrame` is refused (no return contract).
+- 59,000 vertices: 98 frames 7 s to record, 10 s to export, 94 MB; 160 frames 8 s, 17 s, 150 MB.
+- Export only under the state root's `artifacts` folder or a trusted root (`MD_WORK_DIR`).
+- After reopening a project MD renumbers fabrics and internal lines: sew in the session that
+  created them, and look fabrics up again instead of keeping their index.
+- Starting the resident plug-in from the menu needs MD in the foreground; if another window
+  keeps the focus, ask the user to click it.
+- Arrangement on this avatar: Z = 200 fell back to the plate default (Z = 100 worked), and X
+  ran toward the wearer's right on `Body_Front_Center_2`, against the sign rule in section 4.
+  One avatar only: check with `pattern_bounds_3d` after `place()`.
+- `AUTHORING_WRITER_OWNED` with a job that stays `unknown`: save by hand in the MD window
+  before any restart, or the unsaved recording is lost.

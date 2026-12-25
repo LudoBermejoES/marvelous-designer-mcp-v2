@@ -23,7 +23,7 @@ from .models import (
     Risk,
     Route,
 )
-from .path_policy import analyze_output_path
+from .path_policy import analyze_output_path, trusted_roots
 from .pattern_drafts import PatternDraftStore, analysis_schema, scale_draft
 from .runtime_context import RuntimeContext
 from .security import ConfirmationStore, load_or_create_secret
@@ -336,7 +336,7 @@ class Engine:
                 "instance": observed["instance"],
                 "document_id": observed["document_id"],
                 "document_epoch": observed["document_epoch"],
-                "output_roots": [str(path.resolve()) for path in self._guarded_roots()],
+                "output_roots": self._grant_output_roots(),
             }
             receipt = authorize_intent(
                 intent_id=identity,
@@ -1118,6 +1118,11 @@ class Engine:
             Path(self.context.state_root),
             *(Path(root) for root in (getattr(self.context, "output_roots", ()) or ())),
         )
+
+    def _grant_output_roots(self) -> list[str]:
+        """Roots a grant may write to: this runtime's own plus the folders the user trusted."""
+        roots = (*self._guarded_roots(), *trusted_roots())
+        return list(dict.fromkeys(str(path.resolve()) for path in roots))
 
     def _automatic_checkpoint(self, pid: int | None, timeout: float) -> dict[str, Any]:
         directory = self.context.state_root / "checkpoints"

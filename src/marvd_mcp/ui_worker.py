@@ -22,6 +22,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from .config import PLUGIN_MENU_TITLES
+
 PLUGIN_TITLE = "MarvD MCP Dispatcher v3"
 
 MAX_DIAGNOSTIC_STDERR_BYTES = 16384
@@ -1243,7 +1245,7 @@ MENU_PUBLICATION_POLL_SECONDS = 0.03
 def sanitize_selector_observation(value):
     if type(value) is not dict or value.get("kind") != "unsigned_owned_menu_selector":
         return None
-    allowed = {"Plugin", "Plugins", "플러그인", *supported_plugin_titles()}
+    allowed = {*PLUGIN_MENU_TITLES, *supported_plugin_titles()}
     rows = value.get("candidates")
     result = []
     for row in rows[:16] if type(rows) is list else []:
@@ -2101,11 +2103,9 @@ def _windows_action(payload: dict[str, Any]) -> dict[str, Any]:
                 window, deadline=deadline, wait_for_publication=payload.get("action") == "bootstrap"
             )
             _diagnostic_stage("plugin_selector")
-            top = resolve_scoped_selector(
-                top_roots, titles={"Plugin", "Plugins", "플러그인"}, deadline=deadline
-            )
+            top = resolve_scoped_selector(top_roots, titles=PLUGIN_MENU_TITLES, deadline=deadline)
             entry_titles = {payload.get("plugin_title") or PLUGIN_TITLE}
-            nested_titles = {"Plugin", "Plugins", "플러그인"}
+            nested_titles = PLUGIN_MENU_TITLES
             top_identity = tuple(top.element_info.runtime_id or ())
 
             def resolve_entry() -> Any:

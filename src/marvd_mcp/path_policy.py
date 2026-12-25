@@ -35,14 +35,19 @@ def trusted_roots() -> tuple[Path, ...]:
 
     os.pathsep-separated absolute folders, e.g. a garment project directory. Exports and
     saves inside them (including overwrites of earlier outputs) need no confirmation round
-    trip; everything else keeps the default policy. Relative entries are ignored.
+    trip; everything else keeps the default policy. Relative entries are ignored, and so are
+    folders too wide to be a project: a drive, the home folder or anything above it, and any
+    folder that contains the server's own state.
     """
     raw = os.environ.get("MARVD_MCP_TRUSTED_ROOTS", "")
+    protected = (Path.home().resolve(strict=False), STATE_ROOT.resolve(strict=False))
     roots = []
     for item in raw.split(os.pathsep):
         item = item.strip()
         if item and Path(item).expanduser().is_absolute():
-            roots.append(Path(item).expanduser().resolve(strict=False))
+            root = Path(item).expanduser().resolve(strict=False)
+            if root != Path(root.anchor) and not any(_inside(path, root) for path in protected):
+                roots.append(root)
     return tuple(roots)
 
 

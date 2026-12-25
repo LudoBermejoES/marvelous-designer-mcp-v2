@@ -3194,6 +3194,7 @@ MD263_SPECIAL_VOID_READBACKS: dict[tuple[str, str], str] = {
     ('utility_api', 'FitAllUV'): 'pattern_count_stable',
     ('utility_api', 'NewProject'): 'pattern_count_zero',
     ('utility_api', 'ResetUVTo2DArrangement'): 'pattern_count_stable',
+    ('utility_api', 'RunAnimationRecording'): 'animation_layer_recorded',
     ('utility_api', 'SetAvatarOpacityMapByIndex'): 'avatar_opacity_maps_readback',
     ('utility_api', 'SetAvatarProperties'): 'avatar_properties_readback',
     ('utility_api', 'SetAvatarSmooth'): 'avatar_count_stable',

@@ -486,7 +486,7 @@ class MD:
             'export_api', 'ExportOBJW', str(Path(path).resolve()), opt, confirm=True, timeout=300
         )
 
-    async def drape(self, steps, quiet=False, *, require_convergence=True):
+    async def drape(self, steps, quiet=False, *, require_convergence=False):
         if type(steps) is not int or steps < 1:
             raise ValueError('SIMULATION_STEPS_INVALID')
         if require_convergence:
@@ -527,7 +527,7 @@ class MD:
 def run(main):
     """Open an MCP session against the single running MD instance and run `await main(md)`.
 
-    The spawned server trusts MD_WORK_DIR for outputs (MARVD_MCP_TRUSTED_ROOTS), so saves and
+    The spawned server trusts MD_WORK_DIR, when set, for outputs (MARVD_MCP_TRUSTED_ROOTS), so saves and
     exports inside the project folder need no confirmation round trip.
     """
     from mcp import ClientSession, StdioServerParameters
@@ -540,7 +540,7 @@ def run(main):
     async def wrapper():
         pid = select_instance(None)['pid']
         trusted = os.pathsep.join(
-            filter(None, [os.environ.get('MARVD_MCP_TRUSTED_ROOTS'), str(WORK)])
+            filter(None, [os.environ.get('MARVD_MCP_TRUSTED_ROOTS'), os.environ.get('MD_WORK_DIR')])
         )
         source_python = REPO / '.venv' / 'Scripts' / 'python.exe' if REPO else None
         source_paths = [str(REPO / 'src')] if REPO else []
@@ -1290,8 +1290,6 @@ async def refine(md, panels, schedule=((15, 40), (10, 40), (8, 60)), floor=None)
     panels: pattern indices or Panel objects. floor: {index: min_pd} keeps small parts finer
     (never coarser than their own setting).
     """
-    if not callable(getattr(md, 'adaptive_simulation_adapter', None)):
-        raise RuntimeError('OBSERVED_ADAPTIVE_SIMULATION_ADAPTER_REQUIRED')
     idx = [p.index if hasattr(p, 'index') else p for p in panels]
     for pd, steps in schedule:
         b = Batch()

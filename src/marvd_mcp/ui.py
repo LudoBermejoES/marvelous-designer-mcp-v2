@@ -7,17 +7,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import win32con
+import win32gui
 from PIL import Image, ImageChops
 from pywinauto import Desktop, keyboard, mouse
 from pywinauto.application import Application
 from pywinauto.base_wrapper import BaseWrapper
 
 from .atomic import sha256_file
-from .config import EVIDENCE_DIR, PLUGIN_TITLE, ensure_state_dirs
+from .config import EVIDENCE_DIR, PLUGIN_MENU_TITLES, PLUGIN_TITLE, ensure_state_dirs
 from .foreground import activate_process_window, focus_window, process_windows
 from .process import select_instance
-
-PLUGIN_MENU_TITLES = {"플러그인", "Plugin", "Plugins"}
 
 
 @dataclass
@@ -193,35 +193,39 @@ class UIAutomation:
         )
         if top is None:
             raise LookupError("Marvelous Designer Plugin menu was not found")
+        point = top.rectangle().mid_point()
+        # Win32, not UIA: UIA reports a floating panel such as Library as the main window.
+        cover = win32gui.GetAncestor(win32gui.WindowFromPoint((point.x, point.y)), win32con.GA_ROOT)
+        if cover != window.handle:
+            raise LookupError(
+                f"The Plugins menu is covered by the window {win32gui.GetWindowText(cover)!r}; "
+                "move or close it, no input was sent"
+            )
         top.click_input()
-        time.sleep(0.15)
+
+        def wait_for(match: Callable[[BaseWrapper], bool]) -> BaseWrapper | None:
+            # Qt publishes a submenu some time after the click.
+            deadline = time.monotonic() + 2.0
+            while True:
+                found = [item for item in self._menu_items(window) if match(item)]
+                if found or time.monotonic() >= deadline:
+                    return found[-1] if found else None
+                time.sleep(0.05)
 
         # Open the nested registered plug-in submenu, if the title is not already visible.
-        visible_items = self._menu_items(window)
-        dispatcher = next(
-            (item for item in visible_items if self._safe_text(item) == PLUGIN_TITLE),
-            None,
-        )
-        if dispatcher is None:
-            submenu_items = [
-                item
-                for item in visible_items
-                if self._safe_text(item) in PLUGIN_MENU_TITLES and item != top
-            ]
-            if not submenu_items:
-                keyboard.send_keys("{ESC}")
-                return None
-            submenu_items[-1].click_input()
-            time.sleep(0.15)
-            dispatcher = next(
-                (
-                    item
-                    for item in self._menu_items(window)
-                    if self._safe_text(item) == PLUGIN_TITLE
-                ),
-                None,
+        item = wait_for(
+            lambda item: (
+                self._safe_text(item) == PLUGIN_TITLE
+                or (self._safe_text(item) in PLUGIN_MENU_TITLES and item != top)
             )
-        return dispatcher
+        )
+        if item is None:
+            keyboard.send_keys("{ESC}")
+            return None
+        if self._safe_text(item) == PLUGIN_TITLE:
+            return item
+        item.click_input()
+        return wait_for(lambda item: self._safe_text(item) == PLUGIN_TITLE)
 
     def _refresh_plugin_registry(self) -> None:
         window = self._main_window()
