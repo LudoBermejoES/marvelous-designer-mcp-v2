@@ -1,0 +1,2 @@
+# Local, git-ignored files Claude Code copies into each agent worktree (gitignore syntax).
+# None: the toolchain stays in the main checkout's .local/ (scripts/dev/run.sh finds it), and secrets never go here.

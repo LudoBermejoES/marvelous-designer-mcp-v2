@@ -1,0 +1,22 @@
+schema: spec-beads
+
+context: |
+  MarvD MCP: a guarded, non-blocking MCP server (Python 3.11, uv, src/marvd_mcp) plus a resident
+  in-app dispatcher plug-in (plugin/) for Marvelous Designer 2026 (2026.1.263.59265), Windows only.
+  Requests travel as signed atomic files under %LOCALAPPDATA%\MarvD\MCP\v2; the plug-in runs one
+  allow-listed operation per event-loop turn and never listens on a port, polls or runs
+  caller-supplied Python. The safety contract (docs/safety-and-verification.md) holds for every
+  change: modal-hazard guard before dispatch, readback after, checkpoint and one-time confirmation
+  token for destructive operations, a missing response is unknown_outcome and is never retried.
+  Files under [tool.ruff] extend-exclude in pyproject.toml are hash-pinned: never edit them.
+  Offline checks (ruff, pytest with recorded manifests) run anywhere through scripts/dev/check.sh;
+  anything that needs the running app is a live check the orchestrator or owner does, so beads
+  say which parts of their acceptance are offline and which are live.
+  This is the owner's fork of muhwagwa0112/marvelous-designer-mcp-v2; keep upstream-mergeable changes small.
+
+rules:
+  proposal:
+    - Keep proposals under 500 words and include a Non-goals section
+  beads:
+    - Each issue is small (max ~2h), has acceptance criteria saying how to verify it, and lands its own tests
+    - Say in the acceptance which parts are offline (pytest, ruff) and which need a live Marvelous Designer

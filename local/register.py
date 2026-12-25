@@ -1,4 +1,7 @@
-"""Build the Qt binding bundle MD needs for writing, then register the plug-in (run by setup.ps1)."""
+"""Build the Qt binding bundle MD needs for writing, then register the plug-in.
+
+Run by setup.ps1.
+"""
 
 import json
 import os
